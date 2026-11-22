@@ -11,19 +11,19 @@
 #define tileset_TILE_ORIGIN 0
 #define tileset_TILE_W 8
 #define tileset_TILE_H 8
-#define tileset_WIDTH 64
-#define tileset_HEIGHT 16
-#define tileset_TILE_COUNT 13
+#define tileset_WIDTH 128
+#define tileset_HEIGHT 48
+#define tileset_TILE_COUNT 65
 #define tileset_PALETTE_COUNT 1
 #define tileset_COLORS_PER_PALETTE 4
 #define tileset_TOTAL_COLORS 4
 #define tileset_MAP_ATTRIBUTES 0
-extern const unsigned char tileset_map[16];
+extern const unsigned char tileset_map[96];
 #define tileset_map_attributes tileset_map
 
 BANKREF_EXTERN(tileset)
 
 extern const palette_color_t tileset_palettes[4];
-extern const uint8_t tileset_tiles[208];
+extern const uint8_t tileset_tiles[1040];
 
 #endif
