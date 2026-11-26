@@ -2,16 +2,12 @@
 #include "tileset.h"
 #include "room_01.h"
 #include "player.h"
-#include "enemies.h"
-#include "collission.h"
+#include "enemy.h"
+#include "collision.h"
+#include "draw.h"
 
-#define OFFSET_X 16 // hardware offset 8 + pivot offset 8
-#define OFFSET_Y 24 // hardware offset 16 + pivot offset 8
-
-#define NUM_META_TILES 8 // number of meta tiles of each row
-#define NUM_HARDWARE_TILES (tileset_WIDTH / 8) // numer of hardware-tiles for each map row
-
-uint8_t lastDraw;
+#define NUM_META_TILES (tileset_WIDTH / 16) // number of metatiles per row in the tileset sheet
+#define NUM_HARDWARE_TILES (tileset_WIDTH / 8) // number of hardware tiles for each map row
 
 void draw_metatile(uint8_t n, uint8_t x, uint8_t y){
     uint8_t row = n / NUM_META_TILES; // metatile row in the sheet
@@ -27,11 +23,7 @@ void draw_metatile(uint8_t n, uint8_t x, uint8_t y){
 }
 
 void draw_player(uint8_t x, uint8_t y){
-    lastDraw = move_metasprite_ex(player_metasprites[0], player_TILE_ORIGIN, 0, 0, (x * 16) + OFFSET_X, (y * 16) + OFFSET_Y);
-}
-
-void draw_enemy(uint8_t x, uint8_t y, uint8_t n){
-    move_metasprite_ex(enemies_metasprites[n], player_TILE_COUNT, 0, lastDraw, (x * 16) + OFFSET_X, (y * 16) + OFFSET_Y);
+    draw_sprite(player_metasprites[0], player_TILE_ORIGIN, 0, 0, x, y );
 }
 
 void main(void) {
@@ -43,7 +35,6 @@ void main(void) {
     SPRITES_8x16;
 
     uint8_t player_grid_pos_x, player_grid_pos_y, new_x, new_y;
-    uint8_t enemy_grid_pos_x, enemy_grid_pos_y;
 
     set_bkg_data(tileset_TILE_ORIGIN, tileset_TILE_COUNT, tileset_tiles);
 
@@ -61,17 +52,15 @@ void main(void) {
     player_grid_pos_x = 2;
     player_grid_pos_y = 1;
 
-    enemy_grid_pos_x = 5;
-    enemy_grid_pos_y = 5;
+    // Init collision map special fields
+    set_collision_map(2, 0, COL_TYPE_DOOR); // Add collision door
+    set_collision_map(7, 6, COL_TYPE_CAIRN); // Add collision cairn
 
-    // Init collission map special fields
-    set_collission_map(enemy_grid_pos_x, enemy_grid_pos_y, COL_TYPE_ENEMY); // Add collision for enemy
-    set_collission_map(2, 0, COL_TYPE_DOOR); // Add collision door
-    set_collission_map(7, 6, COL_TYPE_CAIRN); // Add collision cairn
-
-    draw_enemy(enemy_grid_pos_x, enemy_grid_pos_y, enemy_slime);
+    init_enemies();
 
     draw_player(player_grid_pos_x, player_grid_pos_y);
+
+    draw_enemies();
 
     uint8_t keys, prev = 0, new, action;
 
@@ -104,7 +93,7 @@ void main(void) {
         }
 
         if(action == 1){
-            if(get_collission_value(new_x, new_y) == COL_TYPE_EMPTY){
+            if(get_collision_value(new_x, new_y) == COL_TYPE_EMPTY){
                 player_grid_pos_x = new_x;
                 player_grid_pos_y = new_y;
                 draw_player(player_grid_pos_x, player_grid_pos_y);
@@ -112,7 +101,7 @@ void main(void) {
             
         }
 
-        draw_enemy(enemy_grid_pos_x, enemy_grid_pos_y, enemy_slime);
+        draw_enemies();
 
         prev = keys;
 
